@@ -1,0 +1,91 @@
+name: Build, test and release
+
+# Every push to master and every pull request is built and tested.
+# A tag like v0.2.0 additionally uploads the result to TestPyPI, but only
+# when the build and the test succeeded on all platforms.
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  wheels:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pypa/cibuildwheel@v3.2.1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx run build --sdist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+
+  # Installs the wheel built above (not the source tree) and reconstructs a
+  # real flare with it.
+  test:
+    needs: wheels
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        # both supported Ubuntu releases
+        os: [ubuntu-24.04, ubuntu-latest, windows-latest]
+        # macOS has its Python versions listed: the oldest supported one, and 3.14
+        # because h5py, needed through sunpy, has no macOS package for 3.15 yet
+        include:
+          - os: macos-latest
+            python-version: "3.9"
+          - os: macos-latest
+            python-version: "3.14"
+    steps:
+      - uses: actions/checkout@v7
+      # the default Python of the runner, except where python-version is given
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+        env:
+          UV_PYTHON_PREFERENCE: system
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: wheels-*
+          path: wheelhouse
+          merge-multiple: true
+      - name: Install the wheel
+        run: |
+          uv pip install --find-links wheelhouse --only-binary marlinpy marlinpy pytest
+      - name: Show which marlinpy is tested
+        working-directory: test/integration
+        run: python -c "import sys, marlinpy; print(sys.version, marlinpy.__file__)"
+      - name: End-to-end test
+        working-directory: test/integration
+        run: pytest -v
+
+  upload-testpypi:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [wheels, sdist, test]
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/

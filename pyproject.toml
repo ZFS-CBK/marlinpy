@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marlinpy"
+version = "1.0"
+description = "MARLIN: Lucy-Richardson reconstruction of X-ray images of the Sun from STIX data"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "BSD-3-Clause" }
+authors = [
+    { name = "Agnieszka Kopacz", email = "akopacz@cbk.pan.wroc.pl" },
+    { name = "Dominik Gronkiewicz", email = "dg@cbk.pan.wroc.pl" },
+    { name = "Tomasz Mrozek", email = "tmrozek@cbk.pan.wroc.pl" },
+]
+maintainers = [
+    { name = "Dominik Gronkiewicz", email = "dg@cbk.pan.wroc.pl" }
+]
+keywords = ["STIX", "Solar Orbiter", "X-ray", "Solar Physics", "Astronomy"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: BSD 3-Clause License",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering"
+]
+dependencies = [
+    "numpy", 
+    "astropy", 
+    "stixpy", 
+    "sunpy<7.1",
+    "platformdirs", 
+    "matplotlib",
+    "requests",
+    # Python 3.9 gets older astropy and stixpy releases, which need these limits
+    "numpy<2; python_version < '3.10'",
+    "roentgen>=2; python_version < '3.10'",
+    # aioftp 0.26 cannot be imported before Python 3.9.11; macOS ships 3.9.6
+    "aioftp<0.26; python_full_version < '3.9.11'",
+]
+
+[tool.setuptools]
+packages = ["marlinpy", "marlinpy.core"]
+
+[project.urls]
+Homepage = "https://github.com/ZFS-CBK/marlinpy"
+Repository = "https://github.com/ZFS-CBK/marlinpy"
+Issues = "https://github.com/ZFS-CBK/marlinpy/issues"
+
+[project.scripts]
+marlin = "marlinpy.runner:marlin_entrypoint"
+
+# Prebuilt wheels are built by GitHub Actions (.github/workflows/wheels.yml).
+[tool.cibuildwheel]
+# Python versions are taken from requires-python; a newer cibuildwheel adds newer Pythons.
+# Not built: 32-bit Windows and musl Linux (Alpine); those users get the sdist.
+skip = "*-win32 *-musllinux*"
+# a failed C build silently falls back to Python, so make the test demand the C library
+test-command = "python -c \"from marlinpy.core.cpu import FastLib; FastLib()\""

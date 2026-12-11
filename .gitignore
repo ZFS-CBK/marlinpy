@@ -1,0 +1,12 @@
+/gridsbin
+*.npz
+*.png
+*.fits
+__pycache__
+*.pyc
+/venv
+*.egg-info
+*.s
+*.so
+/build
+AGENTS.md

@@ -1,0 +1,57 @@
+cff-version: 1.2.0
+title: "MARLINPy: Lucy-Richardson reconstruction of X-ray images of the Sun from STIX data"
+message: |
+  If you use this software, please cite the paper given in the
+  preferred-citation of this file.
+type: software
+authors:
+  - given-names: Agnieszka
+    family-names: Kopacz
+    email: akopacz@cbk.pan.wroc.pl
+    affiliation: "Space Research Centre, Polish Academy of Sciences"
+  - given-names: Dominik
+    family-names: Gronkiewicz
+    email: dg@cbk.pan.wroc.pl
+    orcid: 'https://orcid.org/0000-0001-5325-7705'
+    affiliation: "Space Research Centre, Polish Academy of Sciences"
+  - given-names: Tomasz
+    family-names: Mrozek
+    email: tmrozek@cbk.pan.wroc.pl
+    affiliation: "Space Research Centre, Polish Academy of Sciences"
+repository-code: 'https://github.com/ZFS-CBK/marlinpy'
+license: BSD-3-Clause
+abstract: |
+    MARLINPy reconstructs X-ray images of the Sun from data of the STIX instrument on
+    board Solar Orbiter. It is a Python implementation of the MARLIN algorithm, based
+    on the Lucy-Richardson method, which combines detector counts with precomputed
+    instrument response matrices.
+keywords:
+  - STIX
+  - Solar Orbiter
+  - X-ray
+  - Solar Physics
+  - Astronomy
+  - solar flares
+  - image reconstruction
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Siarkowski
+      given-names: Marek
+    - family-names: Mrozek
+      given-names: Tomasz
+    - family-names: Sylwester
+      given-names: Janusz
+    - family-names: Litwicka
+      given-names: Michalina
+    - family-names: Dąbek
+      given-names: Magdalena
+  title: "The non-Fourier image reconstruction method for the STIX instrument"
+  journal: "Open Astronomy"
+  volume: 29
+  issue: 1
+  start: 220
+  end: 230
+  year: 2020
+  month: 12
+  doi: "10.1515/astro-2020-0022"
